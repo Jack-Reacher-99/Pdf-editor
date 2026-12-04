@@ -68,7 +68,7 @@ jobs:
           [ -d android ] || npx cap add android
           npx cap sync android
           node scripts/patch-native.mjs
-          npx --yes @capacitor/assets generate --android --assetPath assets || true
+          npx --yes @capacitor/assets generate --android --assetPath assets --iconBackgroundColor "#0f1115" --iconBackgroundColorDark "#0f1115" || true
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug

@@ -25,6 +25,7 @@ const { chromium } = require('playwright');
   // mobile sources (icon-only and splash) for @capacitor/assets
   await render(1024, path.join(root, 'assets/icon-only.png'), 0, '#0f1115');
   await render(1024, path.join(root, 'assets/icon-foreground.png'), 220);
+  await render(1024, path.join(root, 'assets/icon-background.png'), 1024, '#0f1115');
   await render(2732, path.join(root, 'assets/splash.png'), 1050, '#0f1115');
   await render(2732, path.join(root, 'assets/splash-dark.png'), 1050, '#0f1115');
   await browser.close();
