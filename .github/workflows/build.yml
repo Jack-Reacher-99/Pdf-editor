@@ -16,8 +16,9 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run build
+      - run: cd dist && zip -qr ../Vellora-PDF-Studio-web.zip .
       - uses: actions/upload-artifact@v4
-        with: { name: vellora-web, path: dist }
+        with: { name: vellora-web, path: Vellora-PDF-Studio-web.zip }
 
   desktop:
     strategy:
@@ -60,7 +61,6 @@ jobs:
         with: { node-version: 24, cache: npm }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
       - run: npm ci
       - run: npm run build:web
       - name: Create / sync Android project
@@ -72,8 +72,9 @@ jobs:
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
+      - run: mv android/app/build/outputs/apk/debug/app-debug.apk Vellora-PDF-Studio-android.apk
       - uses: actions/upload-artifact@v4
-        with: { name: vellora-android-apk, path: android/app/build/outputs/apk/debug/*.apk }
+        with: { name: vellora-android-apk, path: Vellora-PDF-Studio-android.apk }
 
   ios:
     runs-on: macos-latest
@@ -94,5 +95,25 @@ jobs:
           cd ios/App
           if [ -f App.xcworkspace/contents.xcworkspacedata ]; then TARGET="-workspace App.xcworkspace"; else TARGET="-project App.xcodeproj"; fi
           xcodebuild $TARGET -scheme App -configuration Release -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Zip simulator app
+        run: cd ios/App/build/Build/Products/Release-iphonesimulator && ditto -c -k --keepParent *.app "$GITHUB_WORKSPACE/Vellora-PDF-Studio-ios-simulator.zip"
       - uses: actions/upload-artifact@v4
-        with: { name: vellora-ios-simulator-app, path: ios/App/build/Build/Products/Release-iphonesimulator/*.app }
+        with: { name: vellora-ios-simulator-app, path: Vellora-PDF-Studio-ios-simulator.zip }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [web, desktop, android, ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - run: ls -la out
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Vellora PDF Studio ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
+          files: out/*
+          fail_on_unmatched_files: false

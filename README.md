@@ -4,6 +4,20 @@ A cross-platform PDF **viewer, editor, converter, form filler and signer**. One 
 
 Vellora doesn't use the usual ribbon-and-toolbar layout. It is organised into **studios**: a left mode rail (Read, Comment, Edit, Forms, Sign, Pages, Protect, Convert). Each studio has a floating **tool capsule** at the bottom of the canvas, and a context-aware **inspector** on the right. A **command palette** (`Ctrl/⌘ K`) can run every action in the app. There are four themes: Ink, Paper, Aurora and High-contrast. On phones the rail becomes a bottom navigation bar.
 
+## Download
+
+Get the latest installers from the [**Releases** page](https://github.com/Jack-Reacher-99/Pdf-editor/releases/latest):
+
+| Platform | File |
+|---|---|
+| Windows | `…-win-x64-setup.exe` / `…-win-arm64-setup.exe` (installer) or `…-win-portable.exe` |
+| macOS | `…-mac-arm64.dmg` (Apple Silicon) / `…-mac-x64.dmg` (Intel) |
+| Linux | `.AppImage`, `.deb`, `.rpm` |
+| Android | `Vellora-PDF-Studio-android.apk` |
+| iOS | build from source in Xcode (see below); the release includes a Simulator build |
+
+Desktop builds are unsigned. On Windows choose *More info → Run anyway*; on macOS right-click the app and choose *Open*.
+
 ---
 
 ## Features
@@ -147,7 +161,7 @@ npm run ios:open               # syncs, patches Info.plist, opens Xcode → Run 
 - Android debug APK
 - unsigned iOS simulator build
 
-Download the outputs from the workflow run's **Artifacts**.
+Download the outputs from the workflow run's **Artifacts**. Pushing a tag such as `v1.0.1` also publishes a GitHub Release with every installer attached.
 
 ---
 

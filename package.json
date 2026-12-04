@@ -98,14 +98,15 @@
           ]
         }
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
       "createDesktopShortcut": true,
-      "shortcutName": "Vellora PDF Studio"
+      "shortcutName": "Vellora PDF Studio",
+      "artifactName": "Vellora-PDF-Studio-${version}-win-${arch}-setup.${ext}"
     },
     "mac": {
       "target": [
@@ -125,7 +126,7 @@
         }
       ],
       "category": "public.app-category.productivity",
-      "icon": "build/icon.png",
+      "icon": "build/icon.icns",
       "hardenedRuntime": true
     },
     "linux": {
@@ -142,7 +143,11 @@
       "synopsis": "PDF viewer, editor, converter and signer",
       "maintainer": "Vellora"
     },
-    "npmRebuild": false
+    "npmRebuild": false,
+    "artifactName": "Vellora-PDF-Studio-${version}-${os}-${arch}.${ext}",
+    "portable": {
+      "artifactName": "Vellora-PDF-Studio-${version}-win-portable.${ext}"
+    }
   },
   "engines": {
     "node": ">=22"
