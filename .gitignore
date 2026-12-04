@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+public/pdfjs/
+*.log
+.DS_Store
+android/app/build/
+android/.gradle/
+android/build/
+ios/App/build/
+ios/App/Pods/
+ios/DerivedData/

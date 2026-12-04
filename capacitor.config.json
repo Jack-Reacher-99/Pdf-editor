@@ -1,0 +1,8 @@
+{
+  "appId": "com.vellora.pdfstudio",
+  "appName": "Vellora PDF",
+  "webDir": "dist",
+  "backgroundColor": "#0f1115",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scheme": "Vellora PDF" }
+}

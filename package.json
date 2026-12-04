@@ -1,0 +1,150 @@
+{
+  "name": "vellora",
+  "productName": "Vellora PDF Studio",
+  "version": "1.0.0",
+  "description": "Vellora \u2014 a cross-platform PDF viewer, editor, converter, form filler and signer.",
+  "author": "Vellora",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:web": "node scripts/copy-assets.mjs && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "electron:dev": "npm run build:web && electron .",
+    "dist:win": "npm run build:web && electron-builder --win",
+    "dist:mac": "npm run build:web && electron-builder --mac",
+    "dist:linux": "npm run build:web && electron-builder --linux",
+    "cap:sync": "npm run build:web && cap sync",
+    "android:build": "npm run build:web && cap sync android && node scripts/patch-native.mjs && cd android && ./gradlew assembleDebug",
+    "ios:open": "npm run build:web && cap sync ios && node scripts/patch-native.mjs && cap open ios",
+    "postinstall": "node scripts/copy-assets.mjs",
+    "predev": "node scripts/copy-assets.mjs",
+    "prebuild": "node scripts/copy-assets.mjs",
+    "icons": "node scripts/make-icons.cjs",
+    "android:release": "npm run build:web && cap sync android && cd android && ./gradlew bundleRelease assembleRelease",
+    "cap:patch": "node scripts/patch-native.mjs"
+  },
+  "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "docx": "^9.16.2",
+    "jszip": "^3.10.2",
+    "pdfjs-dist": "^6.5.438",
+    "pptxgenjs": "^4.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  },
+  "homepage": "https://github.com/jack-reacher-99/pdf-editor",
+  "build": {
+    "appId": "com.vellora.pdfstudio",
+    "productName": "Vellora PDF Studio",
+    "copyright": "Copyright \u00a9 2026 Vellora",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "asar": true,
+    "fileAssociations": [
+      {
+        "ext": "pdf",
+        "name": "PDF Document",
+        "description": "Portable Document Format",
+        "mimeType": "application/pdf",
+        "role": "Editor",
+        "icon": "icon"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Vellora PDF Studio"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "hardenedRuntime": true
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "category": "Office",
+      "icon": "build/icons",
+      "mimeTypes": [
+        "application/pdf"
+      ],
+      "synopsis": "PDF viewer, editor, converter and signer",
+      "maintainer": "Vellora"
+    },
+    "npmRebuild": false
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
