@@ -161,7 +161,15 @@ npm run ios:open               # syncs, patches Info.plist, opens Xcode → Run 
 - Android debug APK
 - unsigned iOS simulator build
 
-Download the outputs from the workflow run's **Artifacts**. Pushing a tag such as `v1.0.1` also publishes a GitHub Release with every installer attached.
+Download the outputs from the workflow run's **Artifacts**. 
+
+#### Publishing a release
+
+To publish a release, use either of these:
+- **From the GitHub website:** open **Actions → Build all platforms → Run workflow**. Pick the branch, enter a tag such as `v1.1.0`, and click **Run workflow**.
+- **From the command line:** `git tag v1.1.0 && git push origin v1.1.0`.
+
+Either way, the workflow builds every platform and then creates the GitHub Release with all installers and `RELEASE_NOTES.md` attached.
 
 ---
 
