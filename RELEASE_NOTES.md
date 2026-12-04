@@ -1,13 +1,13 @@
-## Vellora PDF Studio 1.0.0
+## Vellora PDF Studio 1.1.0
 
-The first release of Vellora PDF Studio, a cross-platform PDF viewer, editor, converter, form filler and signer. Every file is processed locally on your device and never uploaded.
+The first full release of Vellora PDF Studio, a cross-platform PDF viewer, editor, converter, form filler and signer. Every file is processed locally on your device and never uploaded.
 
 ### Downloads
 
 | Platform | File |
 |---|---|
-| Windows (installer, x64 + ARM64) | `Vellora-PDF-Studio-1.0.0-win-*.exe` (`setup` is the installer; the other is portable) |
-| macOS (Intel / Apple Silicon) | `Vellora-PDF-Studio-1.0.0-mac-*.dmg` |
+| Windows (installer, x64 + ARM64) | `Vellora-PDF-Studio-1.1.0-win-*.exe` (`setup` is the installer; the other is portable) |
+| macOS (Intel / Apple Silicon) | `Vellora-PDF-Studio-1.1.0-mac-*.dmg` |
 | Linux | `.AppImage` (any distro), `.deb` (Debian/Ubuntu), `.rpm` (Fedora/openSUSE) |
 | Android | `Vellora-PDF-Studio-android.apk` (debug-signed; allow "install unknown apps") |
 | iOS | `Vellora-PDF-Studio-ios-simulator.zip`: Simulator build only. For a real iPhone/iPad, build and sign in Xcode (see README) |
