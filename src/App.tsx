@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { activeTab, deleteObjects, getState, setMode, setState, setTool, useStore } from './store';
-import { ModeRail, StatusBar, ToolCapsule, TopBar } from './components/Chrome';
+import { MobileNav, ModeRail, StatusBar, ToolCapsule, TopBar, useIsPhone } from './components/Chrome';
 import { Viewer } from './components/Viewer';
 import { Sidebar } from './components/Sidebar';
 import { Inspector } from './components/Inspector';
@@ -11,7 +11,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { Dialogs } from './components/dialogs/Dialogs';
 import { Icon } from './components/Icon';
 import { commands, goToPage, openAny } from './actions';
-import { isElectron } from './platform';
+import { isElectron, isNative } from './platform';
 import { renderPageToCanvas } from './core/pdfjs';
 import { stepSearch } from './components/Sidebar';
 import type { Mode, Tool } from './types';
@@ -211,18 +211,35 @@ function Presentation() {
   );
 }
 
+/** Match the phone's status/navigation bar icons and browser theme colour to the app theme. */
+function useSystemBars(theme: string) {
+  useEffect(() => {
+    const light = theme === 'paper';
+    const bg = getComputedStyle(document.querySelector('.app') ?? document.body).getPropertyValue('--bg2').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg || (light ? '#ffffff' : '#14151b'));
+    if (!isNative()) return;
+    import('@capacitor/core').then(({ SystemBars, SystemBarsStyle }) => SystemBars.setStyle({ style: light ? SystemBarsStyle.Light : SystemBarsStyle.Dark }).catch(() => {}));
+  }, [theme]);
+}
+
 export function App() {
   const s = useStore();
   const tab = activeTab();
   useShortcuts();
   useFileDrop();
   useNativeBridge();
+  const phone = useIsPhone();
+  useSystemBars(s.theme);
+  // Phones: start every document full-screen; side panels slide in on demand
+  useEffect(() => {
+    if (phone) setState({ panel: null, inspector: false });
+  }, [phone, s.active]);
   const showConvert = s.mode === 'convert';
   return (
-    <div className={`app theme-${s.theme}`}>
-      <ModeRail />
-      <div className="main">
-        <TopBar />
+    <div className={`app theme-${s.theme} ${phone ? 'phone' : ''}`}>
+      {phone ? <MobileNav /> : <ModeRail />}
+      <div className={`main ${phone && !s.tabs.length ? 'no-topbar' : ''}`}>
+        {!(phone && !s.tabs.length) && <TopBar />}
         <div className="workspace">
           {!tab && !showConvert && <Home />}
           {showConvert && <ConvertCenter />}

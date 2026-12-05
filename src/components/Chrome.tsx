@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { activeTab, closeTab, openDialog, redo, setMode, setProps, setState, setTool, undo, useStore } from '../store';
 import type { Mode, Tool } from '../types';
 import { Icon } from './Icon';
@@ -47,7 +48,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="tabs">
-        <button className={`doc-tab tab-home ${!s.active ? 'on' : ''}`} onClick={() => setState({ active: null })} title="Home">
+        <button className={`doc-tab tab-home desk-only ${!s.active ? 'on' : ''}`} onClick={() => setState({ active: null })} title="Home">
           <Icon name="home" size={15} />
         </button>
         {s.tabs.map((t) => (
@@ -83,7 +84,7 @@ export function TopBar() {
             <button className="icon-btn" onClick={() => setState({ panel: 'search' })} title="Search (Ctrl+F)">
               <Icon name="search" />
             </button>
-            <button className="icon-btn" onClick={A.print} title="Print">
+            <button className="icon-btn desk-only" onClick={A.print} title="Print">
               <Icon name="print" />
             </button>
             <button className="icon-btn" onClick={() => openDialog('export')} title="Export / convert">
@@ -94,7 +95,7 @@ export function TopBar() {
             </button>
           </>
         )}
-        <button className="icon-btn" onClick={() => setState((x) => ({ theme: x.theme === 'paper' ? 'ink' : 'paper' }))} title="Toggle light / dark">
+        <button className="icon-btn desk-only" onClick={() => setState((x) => ({ theme: x.theme === 'paper' ? 'ink' : 'paper' }))} title="Toggle light / dark">
           <Icon name={s.theme === 'paper' ? 'moon' : 'sun'} />
         </button>
       </div>
@@ -311,5 +312,91 @@ export function StatusBar() {
         </button>
       </div>
     </footer>
+  );
+}
+
+// ------------------------------------------------------------------ phones
+
+export function useIsPhone() {
+  const q = '(max-width: 760px)';
+  const [phone, setPhone] = useState(() => matchMedia(q).matches);
+  useEffect(() => {
+    const m = matchMedia(q);
+    const on = () => setPhone(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return phone;
+}
+
+const PHONE_TABS: Mode[] = ['annotate', 'edit', 'sign'];
+
+/** App-style bottom tab bar for phones: Home · Comment · Edit · Sign · More */
+export function MobileNav() {
+  const s = useStore();
+  const tab = activeTab();
+  const [more, setMore] = useState(false);
+  const home = !tab && s.mode !== 'convert';
+  const inMore = !home && !PHONE_TABS.includes(s.mode);
+  const moreMode = inMore ? MODES.find((m) => m.id === s.mode) : undefined;
+  const go = (m: Mode) => {
+    setMore(false);
+    if (!tab && m !== 'convert') return void A.openFiles().then(() => activeTab() && setMode(m));
+    setMode(m);
+  };
+  return (
+    <>
+      <nav className="mobile-nav">
+        <button className={`mtab ${home ? 'on' : ''}`} onClick={() => setState({ active: null, mode: s.mode === 'convert' ? 'read' : s.mode })}>
+          <Icon name="home" size={22} />
+          <span>Home</span>
+        </button>
+        {PHONE_TABS.map((id) => {
+          const m = MODES.find((x) => x.id === id)!;
+          return (
+            <button key={id} className={`mtab ${!home && s.mode === id ? 'on' : ''}`} onClick={() => go(id)}>
+              <Icon name={m.icon} size={22} />
+              <span>{m.label}</span>
+            </button>
+          );
+        })}
+        <button className={`mtab ${inMore || more ? 'on' : ''}`} onClick={() => setMore(true)}>
+          <Icon name={moreMode?.icon ?? 'grid'} size={22} />
+          <span>{moreMode?.label ?? 'More'}</span>
+        </button>
+      </nav>
+      {more && (
+        <div className="sheet-backdrop" onClick={() => setMore(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-grip" />
+            <h4>Studios</h4>
+            <div className="sheet-grid">
+              {MODES.map((m) => (
+                <button key={m.id} className={`sheet-item ${!home && s.mode === m.id ? 'on' : ''}`} onClick={() => go(m.id)}>
+                  <span className="q-icon">
+                    <Icon name={m.icon} size={20} />
+                  </span>
+                  <b>{m.label}</b>
+                </button>
+              ))}
+            </div>
+            <div className="sheet-list">
+              <button onClick={() => (setMore(false), A.openFiles())}>
+                <Icon name="open" size={18} /> Open file
+              </button>
+              <button onClick={() => (setMore(false), setState({ palette: true }))}>
+                <Icon name="search" size={18} /> Search all actions
+              </button>
+              <button onClick={() => (setMore(false), openDialog('settings'))}>
+                <Icon name="settings" size={18} /> Settings
+              </button>
+              <button onClick={() => (setMore(false), openDialog('about'))}>
+                <Icon name="info" size={18} /> About Vellora
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

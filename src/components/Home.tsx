@@ -1,19 +1,27 @@
 import { useState } from 'react';
-import { openDialog, setMode, useStore } from '../store';
+import { activeTab, openDialog, setMode, useStore } from '../store';
+import type { Mode } from '../types';
 import { Icon } from './Icon';
 import * as A from '../actions';
-import { isElectron, platformName } from '../platform';
+import { isElectron, isTouch, platformName } from '../platform';
 import { EXPORT_FORMATS } from '../core/convert';
 
+/** Pick a file, then jump straight into the studio / dialog the shortcut is for. */
+const openThen = (then: () => void) => async () => {
+  await A.openFiles();
+  if (activeTab()) then();
+};
+const toMode = (m: Mode) => openThen(() => setMode(m));
+
 const QUICK = [
-  { icon: 'open', title: 'Open a file', sub: 'PDF, Word, Excel, PowerPoint, images, HTML, text', run: A.openFiles, accent: 'a1' },
-  { icon: 'plus', title: 'New blank PDF', sub: 'Start from an empty A4 page', run: () => A.newBlank(), accent: 'a2' },
-  { icon: 'merge', title: 'Combine files', sub: 'Merge any files into one PDF', run: A.mergeWithFiles, accent: 'a3' },
-  { icon: 'convert', title: 'Convert PDF', sub: 'To Word, Excel, PowerPoint, images…', run: () => setMode('convert'), accent: 'a4' },
-  { icon: 'sign', title: 'Fill & Sign', sub: 'Sign contracts, fill forms', run: A.openFiles, accent: 'a5' },
-  { icon: 'compress', title: 'Compress', sub: 'Shrink file size', run: () => setMode('convert'), accent: 'a6' },
-  { icon: 'ocr', title: 'Scan to text (OCR)', sub: 'Make scans searchable', run: () => setMode('convert'), accent: 'a7' },
-  { icon: 'protect', title: 'Protect', sub: 'Passwords & redaction', run: A.openFiles, accent: 'a8' },
+  { icon: 'open', title: 'Open a file', short: 'Open', sub: 'PDF, Word, Excel, PowerPoint, images, HTML, text', run: A.openFiles, accent: 'a1' },
+  { icon: 'plus', title: 'New blank PDF', short: 'New', sub: 'Start from an empty A4 page', run: () => A.newBlank(), accent: 'a2' },
+  { icon: 'merge', title: 'Combine files', short: 'Combine', sub: 'Merge any files into one PDF', run: A.mergeWithFiles, accent: 'a3' },
+  { icon: 'convert', title: 'Convert PDF', short: 'Convert', sub: 'To Word, Excel, PowerPoint, images…', run: () => setMode('convert'), accent: 'a4' },
+  { icon: 'sign', title: 'Fill & Sign', short: 'Sign', sub: 'Sign contracts, fill forms', run: toMode('sign'), accent: 'a5' },
+  { icon: 'compress', title: 'Compress', short: 'Compress', sub: 'Shrink file size', run: openThen(() => openDialog('compress')), accent: 'a6' },
+  { icon: 'ocr', title: 'Scan to text (OCR)', short: 'OCR', sub: 'Make scans searchable', run: openThen(() => openDialog('ocr')), accent: 'a7' },
+  { icon: 'protect', title: 'Protect', short: 'Protect', sub: 'Passwords & redaction', run: toMode('protect'), accent: 'a8' },
 ];
 
 export function Home() {
@@ -33,6 +41,13 @@ export function Home() {
     >
       <div className="home-hero">
         <div className="orb" />
+        <div className="phone-brand">
+          <Icon name="logo" size={22} />
+          <b>Vellora</b>
+          <button className="icon-btn" onClick={() => openDialog('settings')} aria-label="Settings">
+            <Icon name="settings" size={20} />
+          </button>
+        </div>
         <h1>
           {greet}
           {s.author && s.author !== 'Me' ? `, ${s.author}` : ''}.
@@ -40,7 +55,7 @@ export function Home() {
         <p>What would you like to do with your documents today?</p>
         <button className="drop-zone" onClick={A.openFiles}>
           <Icon name="upload" size={30} />
-          <b>Drop files anywhere, or click to browse</b>
+          <b>{isTouch() ? 'Open a PDF or document' : 'Drop files anywhere, or click to browse'}</b>
           <small>Everything is processed on this device — nothing is uploaded.</small>
         </button>
       </div>
@@ -50,7 +65,8 @@ export function Home() {
             <span className="q-icon">
               <Icon name={q.icon} size={22} />
             </span>
-            <b>{q.title}</b>
+            <b className="q-long">{q.title}</b>
+            <b className="q-short">{q.short}</b>
             <small>{q.sub}</small>
           </button>
         ))}
@@ -82,7 +98,7 @@ export function Home() {
             </button>
           ))}
         </section>
-        <section>
+        <section className="home-side">
           <h3>Converts to</h3>
           <div className="fmt-cloud">
             {EXPORT_FORMATS.map((f) => (
@@ -91,8 +107,8 @@ export function Home() {
               </span>
             ))}
           </div>
-          <h3>Tips</h3>
-          <ul className="tips">
+          <h3 className="desk-only">Tips</h3>
+          <ul className="tips desk-only">
             <li>
               Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to open the command palette and run any of 120+ actions.
             </li>

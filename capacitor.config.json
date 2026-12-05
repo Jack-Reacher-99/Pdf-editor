@@ -3,6 +3,18 @@
   "appName": "Vellora PDF",
   "webDir": "dist",
   "backgroundColor": "#0f1115",
-  "android": { "allowMixedContent": false },
-  "ios": { "contentInset": "never", "scheme": "Vellora PDF" }
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "scheme": "Vellora PDF"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
 }
